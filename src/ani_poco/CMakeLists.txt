@@ -49,4 +49,11 @@ target_link_libraries(ani_poco_adapter
 		Poco::poco
 	PRIVATE
 		animhost
+		# pocouser.c calls qscroller; GNU ld resolves archives in order.
+		pjhigh
 )
+# The adapter calls back into Animator (vs, vb, thecel...).  Programs that
+# link vpcore before the adapter need vpcore again after it on GNU ld.
+if (NOT APPLE AND NOT MSVC)
+	target_link_libraries(ani_poco_adapter PRIVATE $<TARGET_NAME_IF_EXISTS:vpcore>)
+endif()

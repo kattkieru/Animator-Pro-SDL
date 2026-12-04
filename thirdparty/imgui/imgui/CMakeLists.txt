@@ -29,7 +29,9 @@ if(APPLE)
 endif()
 
 
-add_compile_options(-fobjc-arc)
+if(APPLE)
+    add_compile_options(-fobjc-arc)
+endif()
 
 
 add_library(

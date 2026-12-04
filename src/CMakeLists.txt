@@ -246,11 +246,19 @@ if (WITH_ANI)
 	add_library(vpcore STATIC ${VPCORE_SRC_FILES})
 	# Match util/CLIB_MEMORY so main.c can log pj memory stats on exit
 	target_compile_definitions(vpcore PUBLIC CLIB_MEMORY)
-	target_link_libraries(vpcore PUBLIC
+	set(VPCORE_LIBS
 		trdfile flilib fontlib gfxlib macinput menulib picdrive pjhigh pj_sdl
 		raster minirex softmenu trdutil wndolib
-		SDL3-static SDL3_image-static miniz giflib
 	)
+	if (APPLE OR MSVC)
+		target_link_libraries(vpcore PUBLIC ${VPCORE_LIBS})
+	else()
+		# These archives call each other in circles; GNU ld reads archives
+		# once, in order, so it is told to rescan them as a group.
+		string(REPLACE ";" "," VPCORE_GROUP "${VPCORE_LIBS}")
+		target_link_libraries(vpcore PUBLIC "$<LINK_GROUP:RESCAN,${VPCORE_GROUP}>")
+	endif()
+	target_link_libraries(vpcore PUBLIC SDL3-static SDL3_image-static miniz giflib)
 	if (UNIX)
 		target_link_libraries(vpcore PUBLIC m)
 	endif()

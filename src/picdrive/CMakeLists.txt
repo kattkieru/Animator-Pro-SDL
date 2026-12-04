@@ -39,4 +39,4 @@ target_include_directories(
 		../inc
 		../pj_sdl
 )
-target_link_libraries(picdrive flilib)
+target_link_libraries(picdrive flilib SDL3_image-static giflib miniz SDL3-static)

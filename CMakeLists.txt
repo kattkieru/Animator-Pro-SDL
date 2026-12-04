@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.25 FATAL_ERROR)
 
 project(animator-pro)
 
+# The old code declares function pointers with empty parentheses, meaning
+# "any arguments"; C23 (gcc 15's default) reads them as "no arguments".
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_EXTENSIONS ON)
+
 cmake_policy(SET CMP0114 NEW)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -175,6 +180,6 @@ endif()
 ## tests
 ## These link Animator's static libraries (trdfile, gfxlib, trdutil), so they
 ## exist only when Animator does.
-if (APPLE AND WITH_ANI)
+if (WITH_ANI)
 	add_subdirectory(tests)
 endif()
