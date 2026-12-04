@@ -287,10 +287,13 @@ enum {
 static const char* tool_names[T_COUNT] = {"line",   "box",     "circle", "disk", "draw",
 										  "streak", "drizzle", "spray",  "fill", "flood"};
 
-/* A stroke that runs past every edge of the 64x48 pencel and off the view. */
+/* A stroke that runs past every edge of the 64x48 pencel and off the view,
+ * and through the broken pen-colour lines at 40-60, 100-120 for Close (a
+ * spray's dots land there or not by the machine's speed: it sprays fewer
+ * dots a step when a step takes long). */
 static const Short_xy stroke[] = {
-	{5, 5},     {60, 40},   {70, 50},  {120, 30}, {190, 20}, {205, 70},
-	{150, 140}, {100, 160}, {40, 120}, {-6, 90},  {30, 60},  {90, 75},
+	{5, 5},     {60, 40},   {70, 50},  {120, 30}, {190, 20}, {205, 70}, {150, 140},
+	{100, 160}, {50, 110},  {40, 120}, {-6, 90},  {30, 60},  {90, 75},
 };
 #define STROKE_COUNT ((int)(sizeof(stroke) / sizeof(stroke[0])))
 

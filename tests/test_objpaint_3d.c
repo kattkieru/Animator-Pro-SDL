@@ -455,7 +455,7 @@ static void body_split_live(PocoActivation* activation)
 {
 	Wndo* p;
 	Pixel c;
-	int x, y, w, h, i;
+	int x, y, w, h, i, sx, sy;
 	uint32_t before;
 
 	(void)activation;
@@ -469,8 +469,12 @@ static void body_split_live(PocoActivation* activation)
 	seen.px[0] = proxy_px(0, 0);
 	seen.px[1] = proxy_px(1, h - 1);
 	seen.px[2] = proxy_px(2, 0);
-	/* the model, framed in the rectangle right of the divider */
-	before = proxy_px(2 + (w - 2) / 2, h / 2);
+	/* the model, framed in the rectangle right of the divider, sampled
+	 * off its centre: the quad's diagonal edge, drawn as a wire, can land
+	 * on the centre pixel, by a rounding that differs between machines */
+	sx = 2 + (w - 2) / 2 + 10;
+	sy = h / 2 + 8;
+	before = proxy_px(sx, sy);
 	seen.ok[0] = is_texel_colour(before);
 	dump_png("objpaint_3d_split");
 	/* a colour the model does not show there yet */
@@ -486,13 +490,13 @@ static void body_split_live(PocoActivation* activation)
 		}
 	}
 	/* not drawn yet */
-	seen.px[4] = proxy_px(2 + (w - 2) / 2, h / 2);
+	seen.px[4] = proxy_px(sx, sy);
 	/* the wait tasks' next turn, as the tool's input loop gives it (each
 	 * check runs the task at the head of the list, so as many checks as
 	 * there are tasks), with no time passing */
 	for (i = 0; i < 16; i++) {
 		check_waitasks();
-		seen.px[5] = proxy_px(2 + (w - 2) / 2, h / 2);
+		seen.px[5] = proxy_px(sx, sy);
 		if (seen.px[5] == seen.px[3]) {
 			break;
 		}
@@ -501,7 +505,7 @@ static void body_split_live(PocoActivation* activation)
 	smode_set_in_tool(false);
 	smode_invalidate(SMODE_DIRTY_PIXELS);
 	smode_drain();
-	seen.px[6] = proxy_px(2 + (w - 2) / 2, h / 2);
+	seen.px[6] = proxy_px(sx, sy);
 }
 
 MU_TEST(painting_in_the_2d_view_refreshes_the_3d_picture_within_one_waitask_tick)
