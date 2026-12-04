@@ -57,7 +57,7 @@ static Errcode open_config(XFILE** pxf, bool create)
 
 Errcode default_temp_path(char* buf)
 {
-	snprintf(buf, PATH_MAX, pj_sdl_preferences_path());
+	snprintf(buf, PATH_MAX, "%s", pj_sdl_preferences_path());
 	return Success;
 }
 
@@ -67,8 +67,10 @@ char* get_default_config_name()
 	static int initialized = 0;
 
 	if (!initialized) {
-		default_temp_path(config_name);
-		sprintf(config_name, "%s%s%s", config_name, SEP, default_config_name);
+		char dir[PATH_MAX];
+
+		default_temp_path(dir);
+		snprintf(config_name, sizeof(config_name), "%s%s%s", dir, SEP, default_config_name);
 		initialized = 1;
 	}
 

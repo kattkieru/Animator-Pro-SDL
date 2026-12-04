@@ -163,17 +163,22 @@ Errcode init_pj_startup(Argparse_list* more_args, Do_aparse do_others, int argc,
 	/* init_resource_path(char *path); */
 
 	char resource_paths[3][PATH_MAX];
+	char cwd[PATH_MAX];
 	int resource_paths_count = 2;
-	getcwd(resource_paths[1], PATH_MAX);
 
-	snprintf(resource_paths[0], PATH_MAX, pj_sdl_resources_path());
-	snprintf(resource_paths[1], PATH_MAX, "%s%sresource", resource_paths[1], SEP);
+	if (getcwd(cwd, sizeof(cwd)) == NULL) {
+		cwd[0] = '\0';
+	}
+	snprintf(resource_paths[0], PATH_MAX, "%s", pj_sdl_resources_path());
+	/* not from resource_paths[1] into itself: snprintf's arguments must
+	 * not overlap its output, and glibc writes the output first */
+	snprintf(resource_paths[1], PATH_MAX, "%s%sresource", cwd, SEP);
 
 	err = Failure;
 
 	for (int i = 0; i < resource_paths_count; i++) {
 		if (dir_exists(resource_paths[i])) {
-			snprintf(resource_dir, PATH_MAX, resource_paths[i]);
+			snprintf(resource_dir, PATH_MAX, "%s", resource_paths[i]);
 			err = init_menu_resource(menufile_name);
 			if (err == Success) {
 				fprintf(stdout, "+ Resources folder:  %s\n", resource_dir);

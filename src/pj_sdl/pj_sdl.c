@@ -236,7 +236,7 @@ const char* pj_sdl_resources_path()
 
 #ifdef IS_BUNDLE
 	// On macOS, resources path is very specific
-	snprintf(resources_path, PATH_MAX, pj_sdl_mac_bundle_path());
+	snprintf(resources_path, PATH_MAX, "%s", pj_sdl_mac_bundle_path());
 #else
 	// When not in a bundle, use the resources folder next to the executable
 	snprintf(resources_path, PATH_MAX, "%sresource", base_path);
