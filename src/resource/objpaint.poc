@@ -160,7 +160,7 @@
 #define SCALE_COUNT 8
 #define ZOOM_STEP_PIXELS 32
 
-#define PATH_SIZE 1024
+/* PATH_SIZE is Poco's own: the host's path size, 4096 on Linux. */
 #define TEXT_SIZE 512
 #define LIST_SIZE 8192
 #define STATE_SIZE 512
