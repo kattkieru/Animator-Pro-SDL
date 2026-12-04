@@ -265,12 +265,14 @@ static Errcode po_pic_save(char* path, void* screen)
  * writers follow.  A script that saves pictures with its own idea of alpha
  * sets it per file and puts the user's setting back afterwards.
  *--------------------------------------------------------------------------*/
-static bool po_get_pic_write_alpha(void)
+/* int, not bool: Poco's Boolean is an int, and on x86-64 only the low
+ * byte of a bool return is defined. */
+static int po_get_pic_write_alpha(void)
 {
 	return vs.pic_write_alpha == PIC_IO_WRITE_ALPHA;
 }
 
-static void po_set_pic_write_alpha(bool on)
+static void po_set_pic_write_alpha(int on)
 {
 	vs.pic_write_alpha = (BYTE)(on ? PIC_IO_WRITE_ALPHA : PIC_IO_NO_ALPHA);
 }

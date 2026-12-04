@@ -125,7 +125,9 @@ OUT:
 /*****************************************************************************
  * bool CelExists(void);
  ****************************************************************************/
-static bool po_cel_exists(void)
+/* int, not bool: Poco's Boolean is an int, and on x86-64 only the low
+ * byte of a bool return is defined. */
+static int po_cel_exists(void)
 {
 	return thecel != NULL;
 }

@@ -10,7 +10,9 @@
 /*****************************************************************************
  * Boolean SwapExists(void);
  ****************************************************************************/
-static bool po_alt_exists(void)
+/* int, not bool: Poco's Boolean is an int, and on x86-64 only the low
+ * byte of a bool return is defined. */
+static int po_alt_exists(void)
 {
 	return vl.alt_cel != NULL;
 }
