@@ -140,7 +140,7 @@ typedef struct polib_optics {
  *--------------------------------------------------------------------------*/
 
 typedef struct polib_swap {
-	bool (*plSwapExists)(void);
+	int (*plSwapExists)(void); /* Boolean, an int, as in the original ABI */
 	char* protostr1;
 	void (*plSwapClip)(void);
 	char* protostr2;
@@ -211,7 +211,7 @@ typedef struct polib_screen {
  *--------------------------------------------------------------------------*/
 
 typedef struct polib_cel {
-	bool (*plCelExists)(void);
+	int (*plCelExists)(void); /* Boolean, an int, as in the original ABI */
 	char* protostr1;
 	void (*plCelPaste)(void);
 	char* protostr2;
