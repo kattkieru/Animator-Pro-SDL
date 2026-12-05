@@ -114,7 +114,9 @@ static void po_tur_pen_down(void)
 /*****************************************************************************
  * Boolean IsDown(void)
  ****************************************************************************/
-static bool po_tur_get_pen(void)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_tur_get_pen(void)
 {
 	return pendown;
 }

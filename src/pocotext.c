@@ -187,7 +187,9 @@ static void po_set_justify(int just)
  *		return TRUE if it's a font that can be scaled
  *		(Type1 or other outline font.)
  ****************************************************************************/
-static bool po_can_scale_font()
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_can_scale_font()
 {
 	return ((uvfont->flags & VFF_SCALEABLE) ? true : false);
 }
@@ -367,7 +369,7 @@ static void* po_title_get_text(void)
  *"bool	TitleHasText(void);"
  *		Returns TRUE if there is some titling text.
  ****************************************************************************/
-static bool po_title_has_text(void)
+static int po_title_has_text(void)
 {
 	return pj_exists(text_name);
 }

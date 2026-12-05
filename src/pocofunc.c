@@ -130,7 +130,9 @@ static Errcode po_reset(void)
 /*****************************************************************************
  * bool IsBatchRun(void) - Return is/isnot a run started from cmdline.
  ****************************************************************************/
-static bool po_is_batch(void)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_is_batch(void)
 {
 	extern char* cl_poco_name; /* in main.c */
 	return cl_poco_name != NULL;

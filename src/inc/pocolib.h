@@ -23,6 +23,14 @@
 #include "stdtypes.h"
 #include "linklist.h"
 
+/* animhost, a shared library, owns _a_a_pocolib.  On Windows a variable from
+ * a DLL has to be declared dllimport, or nothing links to it. */
+#if defined(_WIN32) && !defined(animhost_EXPORTS)
+#define ANIMHOST_DATA __declspec(dllimport)
+#else
+#define ANIMHOST_DATA
+#endif
+
 #define POCO_LEGACY_HOST_SCALAR_TYPES 1
 #define POCO_LEGACY_HOST_LIST_TYPES 1
 #include <poco/poco_legacy.h>
@@ -254,7 +262,7 @@ typedef struct polib_dos {
 	char* protostr1;
 	Errcode (*plfnmerge)(char* path, char* device, char* dir, char* file, char* suf);
 	char* protostr2;
-	bool (*plDosExists)(char* filename);
+	int (*plDosExists)(char* filename);
 	char* protostr3;
 	Errcode (*plDosCopy)(char* source, char* dest);
 	char* protostr4;
@@ -424,7 +432,7 @@ typedef struct polib_misc {
 	char* protostr10;
 	long (*plclock)(void);
 	char* protostr11;
-	bool (*plIsBatchRun)(void);
+	int (*plIsBatchRun)(void);
 	char* protostr12;
 	bool (*plPocoChainTo)(Popot program_path);
 	char* protostr13;
@@ -447,11 +455,11 @@ typedef struct polib_mode {
 	char* protostr4;
 	void (*plSetInkDither)(bool dither);
 	char* protostr5;
-	bool (*plGetInkDither)(void);
+	int (*plGetInkDither)(void);
 	char* protostr6;
 	void (*plSetFilled)(bool fill);
 	char* protostr7;
-	bool (*plGetFilled)(void);
+	int (*plGetFilled)(void);
 	char* protostr8;
 	void (*plSetBrushSize)(int size);
 	char* protostr9;
@@ -459,7 +467,7 @@ typedef struct polib_mode {
 	char* protostr10;
 	void (*plSetKeyMode)(bool clear);
 	char* protostr11;
-	bool (*plGetKeyMode)(void);
+	int (*plGetKeyMode)(void);
 	char* protostr12;
 	void (*plSetKeyColor)(int color);
 	char* protostr13;
@@ -467,11 +475,11 @@ typedef struct polib_mode {
 	char* protostr14;
 	void (*plSetMaskUse)(bool use_it);
 	char* protostr15;
-	bool (*plGetMaskUse)(void);
+	int (*plGetMaskUse)(void);
 	char* protostr16;
 	void (*plSetMaskCreate)(bool make_it);
 	char* protostr17;
-	bool (*plGetMaskCreate)(void);
+	int (*plGetMaskCreate)(void);
 	char* protostr18;
 	void (*plSetStarPoints)(int points);
 	char* protostr19;
@@ -487,7 +495,7 @@ typedef struct polib_mode {
 	char* protostr24;
 	void (*plSetTwoColorOn)(bool setit);
 	char* protostr25;
-	bool (*plGetTwoColorOn)(void);
+	int (*plGetTwoColorOn)(void);
 	char* protostr26;
 	void (*plSetTwoColor)(int color);
 	char* protostr27;
@@ -495,13 +503,13 @@ typedef struct polib_mode {
 	char* protostr28;
 	void (*plSetClosed)(bool closed);
 	char* protostr29;
-	bool (*plGetClosed)(void);
+	int (*plGetClosed)(void);
 	char* protostr30;
 	void (*plSetCycleDraw)(bool cycle);
 	char* protostr31;
-	bool (*plGetCycleDraw)(void);
+	int (*plGetCycleDraw)(void);
 	char* protostr32;
-	bool (*plGetMultiFrame)(void);
+	int (*plGetMultiFrame)(void);
 	char* protostr33;
 	void (*plSetMultiFrame)(bool multi);
 	char* protostr34;
@@ -535,7 +543,7 @@ typedef struct polib_text {
 	void (*plQfont)(void);
 	char* protostr11;
 	/* From here on down new with Ani 1.5 */
-	bool (*plCanScaleFont)(void);
+	int (*plCanScaleFont)(void);
 	char* protostr12;
 	Errcode (*plScaleFont)(int height);
 	char* protostr13;
@@ -590,7 +598,7 @@ typedef struct polib_time {
 	char* protostr16;
 	void (*plSetTimeSelect)(bool is_multi);
 	char* protstr17;
-	bool (*plGetTimeSelect)(void);
+	int (*plGetTimeSelect)(void);
 	char* protstr18;
 	void (*plSetFSA)(int fsa);
 	char* protstr19;
@@ -606,27 +614,27 @@ typedef struct polib_time {
 	char* protstr24;
 	void (*plSetStill)(bool still);
 	char* protstr25;
-	bool (*plGetStill)(void);
+	int (*plGetStill)(void);
 	char* protstr26;
 	void (*plSetInSlow)(bool InSlow);
 	char* protstr27;
-	bool (*plGetInSlow)(void);
+	int (*plGetInSlow)(void);
 	char* protstr28;
 	void (*plSetOutSlow)(bool OutSlow);
 	char* protstr29;
-	bool (*plGetOutSlow)(void);
+	int (*plGetOutSlow)(void);
 	char* protstr30;
 	void (*plSetPingPong)(bool PingPong);
 	char* protstr31;
-	bool (*plGetPingPong)(void);
+	int (*plGetPingPong)(void);
 	char* protstr32;
 	void (*plSetReverse)(bool reverse);
 	char* protstr33;
-	bool (*plGetReverse)(void);
+	int (*plGetReverse)(void);
 	char* protstr34;
 	void (*plSetComplete)(bool complete);
 	char* protstr35;
-	bool (*plGetComplete)(void);
+	int (*plGetComplete)(void);
 	char* protstr36;
 } PolibTime;
 
@@ -647,7 +655,7 @@ typedef struct polib_turtle {
 	char* protostr5;
 	void (*plPenDown)(void);
 	char* protostr6;
-	bool (*plIsDown)(void);
+	int (*plIsDown)(void);
 	char* protostr7;
 	void (*plMoveTo)(double x, double y, double angle);
 	char* protostr8;
@@ -681,29 +689,29 @@ typedef struct polib_user {
 	char* protostr5;
 	int (*plQquestion)(char* question, ...);
 	char* protostr6;
-	bool (*plQnumber)(int* num, int min, int max, char* header);
+	int (*plQnumber)(int* num, int min, int max, char* header);
 	char* protostr7;
-	bool (*plQstring)(char* string, int size, char* header);
+	int (*plQstring)(char* string, int size, char* header);
 	char* protostr8;
-	bool (*plQfile)(char* suffix, char* button, char* inpath, char* outpath, bool force_suffix,
+	int (*plQfile)(char* suffix, char* button, char* inpath, char* outpath, bool force_suffix,
 					char* header);
 	char* protostr9;
-	bool (*plQlist)(char* choicestr, int* choice, Popot* items, int icount, int* ipos,
+	int (*plQlist)(char* choicestr, int* choice, Popot* items, int icount, int* ipos,
 					char* header);
 	char* protostr10;
 	int (*plQcolor)(void);
 	char* protostr11;
 	Errcode (*plQerror)(Errcode err, char* format, ...);
 	char* protostr12;
-	bool (*plRubBox)(int* x, int* y, int* w, int* h);
+	int (*plRubBox)(int* x, int* y, int* w, int* h);
 	char* protostr13;
-	bool (*plRubCircle)(int* x, int* y, int* rad);
+	int (*plRubCircle)(int* x, int* y, int* rad);
 	char* protostr14;
-	bool (*plRubLine)(int x1, int y1, int* x2, int* y2);
+	int (*plRubLine)(int x1, int y1, int* x2, int* y2);
 	char* protostr15;
 	int (*plRubPoly)(Popot* x, Popot* y);
 	char* protostr16;
-	bool (*plDragBox)(int* x, int* y, int* w, int* h);
+	int (*plDragBox)(int* x, int* y, int* w, int* h);
 	char* protostr16a;
 	void (*plWaitClick)(int* x, int* y, int* left, int* right, int* key);
 	char* protostr17;
@@ -711,15 +719,15 @@ typedef struct polib_user {
 	char* protostr18;
 	void (*plWaitInput)(int* x, int* y, int* left, int* right, int* key);
 	char* protostr19;
-	bool (*plGetAbort)(void);
+	int (*plGetAbort)(void);
 	char* protostr20;
-	bool (*plSetAbort)(bool abort);
+	int (*plSetAbort)(bool abort);
 	char* protostr21;
 	void* plSetAbortHandler; /* Not accessible to poe modules */
 	char* protostr22;
-	bool (*plHideCursor)(void);
+	int (*plHideCursor)(void);
 	char* protostr23;
-	bool (*plShowCursor)(void);
+	int (*plShowCursor)(void);
 	char* protostr24;
 	int (*plQscroll)(int* choice, Popot* items, int icount, int* ipos, Popot* button_texts,
 					 char* hdr);
@@ -736,7 +744,7 @@ typedef struct polib_user {
 	char* protostr30;
 	void (*plPhysicalWaitInput)(int* x, int* y, int* left, int* right, int* key);
 	char* protostr31;
-	bool (*plPhysicalRubMoveBox)(int* x, int* y, int* width, int* height, bool clip_to_screen);
+	int (*plPhysicalRubMoveBox)(int* x, int* y, int* width, int* height, bool clip_to_screen);
 	char* protostr32;
 	int (*plQmenuWithFlags)(Popot* pchoices, int ccount, short* pflags, char* header);
 	char* protostr33;
@@ -779,7 +787,7 @@ typedef struct polib_title {
 	char* protostr8;
 	char (*plTitleGetText)(void);
 	char* protostr9;
-	bool (*plTitleHasText)(void);
+	int (*plTitleHasText)(void);
 	char* protostr10;
 	void (*plTitleSetPosition)(int x, int y, int w, int h);
 	char* protostr11;
@@ -799,7 +807,7 @@ typedef struct polib_tween {
 	char* protostr1;
 	Errcode (*plTweenSave)(Popot pop_file_name);
 	char* protostr2;
-	bool (*plTweenExists)(void);
+	int (*plTweenExists)(void);
 	char* protostr3;
 	void (*plTweenClear)(void);
 	char* protostr4;
@@ -825,7 +833,7 @@ typedef struct polib_tween {
 	char* protostr14;
 	void (*plTweenSetSplined)(bool is_splined);
 	char* protostr15;
-	bool (*plTweenGetSplined)(void);
+	int (*plTweenGetSplined)(void);
 	char* protostr16;
 	Errcode (*plTweenTrails)(int steps);
 	char* protostr17;
@@ -1002,7 +1010,7 @@ typedef struct porexlib {
 #define SCALE_ONE (1 << 14) /* used by overtime effects routines */
 #endif
 
-extern Hostlib _a_a_pocolib; /* this helps multi-source-module POE code */
+extern ANIMHOST_DATA Hostlib _a_a_pocolib; /* this helps multi-source-module POE code */
 
 #define _plptr ((Porexlib*)_a_a_pocolib.next)
 

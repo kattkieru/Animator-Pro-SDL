@@ -352,7 +352,9 @@ static void po_set_time_mode(bool is_multi)
 	vs.multi = is_multi;
 }
 
-static bool po_get_time_mode(void)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_get_time_mode(void)
 {
 	return (vs.multi);
 }
@@ -405,7 +407,7 @@ static void set_still(bool still)
 	vs.ado_tween = !still;
 }
 
-static bool get_still(void)
+static int get_still(void)
 {
 	return (!vs.ado_tween);
 }
@@ -415,7 +417,7 @@ static void set_in_slow(bool in_slow)
 	vs.ado_ease = in_slow;
 }
 
-static bool get_in_slow(void)
+static int get_in_slow(void)
 {
 	return (vs.ado_ease);
 }
@@ -425,7 +427,7 @@ static void set_out_slow(bool out_slow)
 	vs.ado_ease_out = out_slow;
 }
 
-static bool get_out_slow(void)
+static int get_out_slow(void)
 {
 	return (vs.ado_ease_out);
 }
@@ -435,7 +437,7 @@ static void set_ping_pong(bool ping_pong)
 	vs.ado_pong = ping_pong;
 }
 
-static bool get_ping_pong(void)
+static int get_ping_pong(void)
 {
 	return (vs.ado_pong);
 }
@@ -445,7 +447,7 @@ static void set_reverse(bool reverse)
 	vs.ado_reverse = reverse;
 }
 
-static bool get_reverse(void)
+static int get_reverse(void)
 {
 	return (vs.ado_reverse);
 }
@@ -455,7 +457,7 @@ static void set_complete(bool complete)
 	vs.ado_complete = complete;
 }
 
-static bool get_complete(void)
+static int get_complete(void)
 {
 	return (vs.ado_complete);
 }

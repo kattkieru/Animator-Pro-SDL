@@ -95,7 +95,9 @@ static void po_ink_dither(bool dither)
 /*****************************************************************************
  * bool GetInkDither(void)
  ****************************************************************************/
-static bool po_get_ink_dither(void)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_get_ink_dither(void)
 {
 	return vl.ink->dither;
 }
@@ -111,7 +113,7 @@ static void po_tool_fill(bool fill)
 /*****************************************************************************
  * bool GetFilled(void)
  ****************************************************************************/
-static bool po_get_fill(void)
+static int po_get_fill(void)
 {
 	return vs.fillp;
 }
@@ -144,7 +146,7 @@ static void po_set_key_clear(bool clear)
 /*****************************************************************************
  * bool GetKeyMode(void)
  ****************************************************************************/
-static bool po_get_key_clear(void)
+static int po_get_key_clear(void)
 {
 	return vs.zero_clear;
 }
@@ -182,7 +184,7 @@ static void po_set_mask_use(bool use_it)
 /*****************************************************************************
  * bool GetMaskUse(void)
  ****************************************************************************/
-static bool po_get_mask_use(void)
+static int po_get_mask_use(void)
 {
 	return vs.use_mask;
 }
@@ -204,7 +206,7 @@ static void po_set_mask_make(bool make_it)
 /*****************************************************************************
  * bool GetMaskCreate(void)
  ****************************************************************************/
-static bool po_get_mask_make(void)
+static int po_get_mask_make(void)
 {
 	return vs.make_mask;
 }
@@ -272,7 +274,7 @@ static void po_set_spline_tcb(int t, int c, int b)
 /*****************************************************************************
  * bool GetTwoColorOn(void)
  ****************************************************************************/
-static bool po_get_two_color(void)
+static int po_get_two_color(void)
 {
 	return vs.color2;
 }
@@ -304,7 +306,7 @@ static void po_set_outline_color(int color)
 /*****************************************************************************
  * bool GetClosed(void)
  ****************************************************************************/
-static bool po_get_poly_closed(void)
+static int po_get_poly_closed(void)
 {
 	return vs.closed_curve;
 }
@@ -320,7 +322,7 @@ static void po_set_poly_closed(bool closed)
 /*****************************************************************************
  * bool GetCycleDraw(void)
  ****************************************************************************/
-static bool po_get_cycle_draw(void)
+static int po_get_cycle_draw(void)
 {
 	return vs.cycle_draw;
 }
@@ -336,7 +338,7 @@ static void po_set_cycle_draw(bool cycle)
 /*****************************************************************************
  * bool GetMultiFrame(void)
  ****************************************************************************/
-static bool po_get_multi(void)
+static int po_get_multi(void)
 {
 	return vs.multi;
 }

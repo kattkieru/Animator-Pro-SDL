@@ -123,7 +123,9 @@ static Errcode po_dos_copy(char* source, char* dest)
 /*****************************************************************************
  * Boolean DosExists(char *filename);
  ****************************************************************************/
-static bool po_exists(char* name)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_exists(char* name)
 {
 	if (name == NULL) {
 		builtin_err = Err_null_ref;

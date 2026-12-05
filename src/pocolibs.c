@@ -24,7 +24,7 @@ extern bool po_check_abort(void* data);
 extern Errcode clone_ppoints(Poly* s, Poly* d);  // from polytool.c
 
 /* Forward declarations for Animator's retained native-POE table. */
-extern Hostlib _a_a_pocolib; /* from animhost/hostlib_table.c */
+extern ANIMHOST_DATA Hostlib _a_a_pocolib; /* from animhost/hostlib_table.c */
 extern Porexlib aa_pocolib;  /* defined later in this file */
 
 /*

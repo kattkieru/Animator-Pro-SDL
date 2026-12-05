@@ -266,7 +266,9 @@ static void po_physical_wait_input(int* x, int* y, int* left, int* right, int* k
  * bool PhysicalRubMoveBox(int *x, int *y, int *w, int *h
  , bool clip_to_screen)
  ****************************************************************************/
-static bool po_physical_rub_move_box(int* x, int* y, int* w, int* h, bool clip_to_screen)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_physical_rub_move_box(int* x, int* y, int* w, int* h, bool clip_to_screen)
 {
 	Wscreen* ws = icb.input_screen;
 	Marqihdr md;
@@ -303,7 +305,7 @@ static bool po_physical_rub_move_box(int* x, int* y, int* w, int* h, bool clip_t
 /*****************************************************************************
  * bool RubBox(int *x, int *y, int *w, int *h)
  ****************************************************************************/
-static bool po_rub_box(int* x, int* y, int* w, int* h)
+static int po_rub_box(int* x, int* y, int* w, int* h)
 {
 	Rectangle rect;
 
@@ -325,7 +327,7 @@ static bool po_rub_box(int* x, int* y, int* w, int* h)
 /*****************************************************************************
  * bool RubLine(int x1, int y1, int *x2, int *y2)
  ****************************************************************************/
-static bool po_rub_line(int x1, int y1, int* x2, int* y2)
+static int po_rub_line(int x1, int y1, int* x2, int* y2)
 {
 	Short_xy xys[2];
 	int ret;
@@ -350,7 +352,7 @@ static bool po_rub_line(int x1, int y1, int* x2, int* y2)
 /*****************************************************************************
  * bool RubCircle(int *x, int *y, int *rad)
  ****************************************************************************/
-static bool po_rub_circle(int* x, int* y, int* rad)
+static int po_rub_circle(int* x, int* y, int* rad)
 {
 	Circle_p circp;
 
@@ -431,7 +433,7 @@ static int po_rub_poly(int** px, int** py)
 /*****************************************************************************
  * bool DragBox(int *x, int *y, int *w, int *h)
  ****************************************************************************/
-static bool po_drag_box(int* x, int* y, int* w, int* h)
+static int po_drag_box(int* x, int* y, int* w, int* h)
 {
 	Rectangle rect;
 
@@ -601,7 +603,7 @@ static int po_YesNo(char* question, ...)
 /*****************************************************************************
  * bool Qnumber(int *num, int min, int max, char *header)
  ****************************************************************************/
-static bool po_Slider(int* inum, int min, int max, char* hailing)
+static int po_Slider(int* inum, int min, int max, char* hailing)
 {
 	short num;
 	bool cancel;
@@ -716,7 +718,7 @@ static Pj_dialog_mode qfile_dialog_mode(const char* button)
  * bool Qfile(char *suffix, char *button,
  *	  char *inpath, char *outpath, bool force_suffix, char *header)
  ****************************************************************************/
-static bool po_FileMenu(char* suffix, char* button, char* inpath, char* outpath, int force_suffix,
+static int po_FileMenu(char* suffix, char* button, char* inpath, char* outpath, int force_suffix,
 						char* prompt)
 {
 	bool rv = true;
@@ -800,7 +802,7 @@ static bool po_FileMenu(char* suffix, char* button, char* inpath, char* outpath,
 /*****************************************************************************
  * bool Qstring(char *string, int size, char *header)
  ****************************************************************************/
-static bool po_qstring(char* strbuf, int bufsize, char* hailing)
+static int po_qstring(char* strbuf, int bufsize, char* hailing)
 {
 	bool rv;
 	bool mouse_was_on;
@@ -980,7 +982,7 @@ ERR:
  * bool Qlist(char *choicestr, int *choice,
  *	 char **items, int icount, int *ipos, char *header)
  ****************************************************************************/
-static bool po_Qlist(char* choice_str, int* choice_ix, char** items, int icount, int* ipos,
+static int po_Qlist(char* choice_str, int* choice_ix, char** items, int icount, int* ipos,
 					 char* header)
 {
 	Names* nlist = NULL;
@@ -1258,6 +1260,28 @@ static int po_edit_file(char* file_name, int* cursor_position, int* top_line)
  *	structs without an explicit typedef in pocolib.h, the rules do not apply.
  *--------------------------------------------------------------------------*/
 
+/* int wrappers for the shared bool functions bound as Boolean (see the note
+ * above po_Slider). */
+static int po_get_abort(void)
+{
+	return po_get_abortable();
+}
+
+static int po_set_abort(bool abort)
+{
+	return po_set_abortable(abort);
+}
+
+static int po_hide_cursor(void)
+{
+	return hide_mouse();
+}
+
+static int po_show_cursor(void)
+{
+	return show_mouse();
+}
+
 PolibUser po_libuser = {
 	po_ttextf,
 	"int     printf(char *format, ...);",
@@ -1301,15 +1325,15 @@ PolibUser po_libuser = {
 	"void    PollInput(int *x, int *y, int *left, int *right, int *key);",
 	po_wait_input,
 	"void    WaitInput(int *x, int *y, int *left, int *right, int *key);",
-	po_get_abortable,
+	po_get_abort,
 	"Boolean GetAbort(void);",
-	po_set_abortable,
+	po_set_abort,
 	"Boolean SetAbort(Boolean abort);",
 	po_set_abort_handler,
 	"void    SetAbortHandler(Boolean (*handler)(void *data), void *data);",
-	hide_mouse,
+	po_hide_cursor,
 	"Boolean HideCursor(void);",
-	show_mouse,
+	po_show_cursor,
 	"Boolean ShowCursor(void);",
 	po_Qscroll,
 	"Boolean Qscroll(int *choice, char **items, int icount,"

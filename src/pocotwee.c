@@ -78,7 +78,9 @@ static ErrCode po_tween_save(char* file_name)
 /*****************************************************************************
  * bool TweenExists(void);
  ****************************************************************************/
-static bool po_tween_exists(void)
+/* Builtins Poco declares Boolean return int, not bool: Poco's Boolean is an
+ * int, and a bool return defines only its low byte (MSVC sets no more). */
+static int po_tween_exists(void)
 {
 	return tween_has_data(&poco_tween_state);
 }
@@ -331,7 +333,7 @@ static void po_tween_set_splined(bool is_splined)
 /*****************************************************************************
  * bool	TweenGetSplined(void);
  ****************************************************************************/
-static bool po_tween_get_splined(void)
+static int po_tween_get_splined(void)
 {
 	return vs.tween_spline;
 }

@@ -12,7 +12,7 @@ void init_poco_tween(void);
 void cleanup_poco_tween(void);
 
 #ifdef POCO_TWEEN_INTERNALS
-static bool po_tween_exists(void);
+static int po_tween_exists(void);
 static void po_tween_clear_links(void);
 #endif
 
