@@ -357,6 +357,11 @@ target_link_libraries(
 			POCO_UDQNUMBER_CALLBACK_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/udqnumber_callback"
 		)
 		target_link_libraries(poco_udqnumber_callback PRIVATE ani_poco_adapter)
+		# On Windows libpoco's fallback errline and get_errtext lose to pjhigh's,
+		# which drag in Animator's UI; see poco_text_fallbacks.c.
+		if (MSVC)
+			target_sources(poco_udqnumber_callback PRIVATE "${CMAKE_SOURCE_DIR}/src/ani_poco/poco_text_fallbacks.c")
+		endif()
 		add_test(NAME poco_udqnumber_callback COMMAND $<TARGET_FILE:poco_udqnumber_callback>)
 		set_tests_properties(poco_udqnumber_callback PROPERTIES TIMEOUT 10)
 

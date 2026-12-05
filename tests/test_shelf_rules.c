@@ -257,12 +257,14 @@ MU_TEST(path_lines_from_home_and_from_root)
 	const char* outside = "D:\\WORK\\FLICS";
 	const char* root = "D:\\";
 	const char* root_label = "D:\\";
+	const char* home_root_label = "C:\\";
 #else
 	const char* home = "/Users/kiki/";
 	const char* in_home = "/Users/kiki/PROJECTS/DUCK MOVIE/FLICS/";
 	const char* outside = "/Volumes/WORK/FLICS";
 	const char* root = "/";
 	const char* root_label = "/";
+	const char* home_root_label = "/";
 #endif
 
 	/* Inside home: as in shelf-320x200-places.png. */
@@ -316,7 +318,7 @@ MU_TEST(path_lines_from_home_and_from_root)
 	shelf_path_lines_free(lines);
 	n = shelf_path_lines(in_home, "", &lines);
 	mu_assert_int_eq(6, n);
-	mu_assert_string_eq(root_label, line_text(&lines[0]));
+	mu_assert_string_eq(home_root_label, line_text(&lines[0]));
 	shelf_path_lines_free(lines);
 
 	/* Bad input leaves no lines. */

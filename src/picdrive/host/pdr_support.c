@@ -24,7 +24,7 @@ Errcode pdr_boxfmt(char* fmt, ...)
 	return (err);
 }
 
-static void strlwr(char* str)
+static void fold_case(char* str)
 {
 	while (*str) {
 		if (*str >= 'a' && *str <= 'z') {
@@ -49,8 +49,8 @@ char* stristr(char* string, char* pattern)
 	char patc1 = *pattern;
 	char* pstr = string;
 
-	strlwr(string);
-	strlwr(pattern);
+	fold_case(string);
+	fold_case(pattern);
 
 	while (*pstr) {
 		if (*pstr == patc1 && substreq(pstr, pattern)) {

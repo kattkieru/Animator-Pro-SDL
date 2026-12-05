@@ -18,12 +18,8 @@
 
 #include <string.h>
 
-#ifdef _WIN32
-#include <windows.h>
-#else
 #include <sys/mman.h>
 #include <unistd.h>
-#endif
 
 #include "input.h"
 #include "jimk.h"
@@ -570,19 +566,6 @@ MU_TEST(pj_zoomblit_scale_1_equals_blitrect)
  * first page are followed directly by memory that faults when read. */
 static UBYTE* guarded_pages(size_t* page)
 {
-#ifdef _WIN32
-	SYSTEM_INFO si;
-	DWORD old;
-	UBYTE* p;
-
-	GetSystemInfo(&si);
-	*page = si.dwPageSize;
-	p = VirtualAlloc(NULL, 2 * *page, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-	if (p == NULL || !VirtualProtect(p + *page, *page, PAGE_NOACCESS, &old)) {
-		return NULL;
-	}
-	return p;
-#else
 	void* p;
 
 	*page = (size_t)sysconf(_SC_PAGESIZE);
@@ -591,17 +574,11 @@ static UBYTE* guarded_pages(size_t* page)
 		return NULL;
 	}
 	return p;
-#endif
 }
 
 static void free_guarded_pages(UBYTE* p, size_t page)
 {
-#ifdef _WIN32
-	(void)page;
-	VirtualFree(p, 0, MEM_RELEASE);
-#else
 	munmap(p, 2 * page);
-#endif
 }
 
 typedef struct {

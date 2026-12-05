@@ -28,7 +28,9 @@
 #endif
 
 #if defined(_WIN32)
-#include <Windows.h>
+/* Not <Windows.h>: its FLOAT, Rectangle and friends collide with the names
+ * of the code under test.  The timers below use the C runtime instead. */
+#include <time.h>
 #if defined(_MSC_VER) && _MSC_VER < 1900
   #define snprintf _snprintf
   #define __func__ __FUNCTION__
@@ -231,17 +233,11 @@ static void (*minunit_teardown)(void) = NULL;
 static double mu_timer_real(void)
 {
 #if defined(_WIN32)
-	/* Windows 2000 and later. ---------------------------------- */
-	LARGE_INTEGER Time;
-	LARGE_INTEGER Frequency;
-	
-	QueryPerformanceFrequency(&Frequency);
-	QueryPerformanceCounter(&Time);
-	
-	Time.QuadPart *= 1000000;
-	Time.QuadPart /= Frequency.QuadPart;
-	
-	return (double)Time.QuadPart / 1000000.0;
+	/* Windows: C11 timespec_get, from the UCRT. ---------------- */
+	struct timespec ts;
+	if ( timespec_get( &ts, TIME_UTC ) == TIME_UTC )
+		return (double)ts.tv_sec + (double)ts.tv_nsec / 1000000000.0;
+	return -1.0;
 
 #elif (defined(__hpux) || defined(hpux)) || ((defined(__sun__) || defined(__sun) || defined(sun)) && (defined(__SVR4) || defined(__svr4__)))
 	/* HP-UX, Solaris. ------------------------------------------ */
@@ -306,20 +302,10 @@ static double mu_timer_real(void)
 static double mu_timer_cpu(void)
 {
 #if defined(_WIN32)
-	/* Windows -------------------------------------------------- */
-	FILETIME createTime;
-	FILETIME exitTime;
-	FILETIME kernelTime;
-	FILETIME userTime;
-
-	/* This approach has a resolution of 1/64 second. Unfortunately, Windows' API does not offer better */
-	if ( GetProcessTimes( GetCurrentProcess( ),
-		&createTime, &exitTime, &kernelTime, &userTime ) != 0 )
-	{
-		ULARGE_INTEGER userSystemTime;
-		memcpy(&userSystemTime, &userTime, sizeof(ULARGE_INTEGER));
-		return (double)userSystemTime.QuadPart / 10000000.0;
-	}
+	/* Windows: the C runtime's clock() (elapsed time there). --- */
+	clock_t c = clock( );
+	if ( c != (clock_t)-1 )
+		return (double)c / CLOCKS_PER_SEC;
 
 #elif defined(__unix__) || defined(__unix) || defined(unix) || (defined(__APPLE__) && defined(__MACH__))
 	/* AIX, BSD, Cygwin, HP-UX, Linux, OSX, and Solaris --------- */

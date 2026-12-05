@@ -269,6 +269,20 @@ static char* read_whole_file(const char* path, size_t* len)
 	return buf;
 }
 
+/* CRLF to LF in place: a script writing text on Windows ends its lines with
+ * CRLF, and the goldens are kept with LF. */
+static void crlf_to_lf(char* buf, size_t* len)
+{
+	size_t i, n = 0;
+
+	for (i = 0; i < *len; i++) {
+		if (!(buf[i] == '\r' && i + 1 < *len && buf[i + 1] == '\n')) {
+			buf[n++] = buf[i];
+		}
+	}
+	*len = n;
+}
+
 int golden_compare_text(const char* actual_path, const char* name)
 {
 	char path[1100];
@@ -281,6 +295,7 @@ int golden_compare_text(const char* actual_path, const char* name)
 		fprintf(stderr, "golden %s: cannot read %s\n", name, actual_path);
 		return -1;
 	}
+	crlf_to_lf(got, &got_len);
 	if (update_requested()) {
 		FILE* fp = fopen(path, "wb");
 

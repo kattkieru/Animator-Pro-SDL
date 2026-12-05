@@ -20,6 +20,7 @@
 #include "minunit.h"
 
 #include "errcodes.h"
+#include "u8file.h"
 #include "fli.h"
 #include "flicel.h"
 #include "flx.h"
@@ -55,6 +56,30 @@
 #define utimbuf _utimbuf
 #endif
 
+/* utime(), but with the file time exact on Windows too: the C runtime's
+ * _utime turns the time into local time by TZ and Windows turns it back by
+ * its own zone, so with TZ set to UTC the file would be hours out. */
+static int set_file_time(const char* path, struct utimbuf* t)
+{
+#ifdef _MSC_VER
+	char tz[64] = "";
+	const char* now = getenv("TZ");
+	int result;
+
+	if (now != NULL) {
+		snprintf(tz, sizeof(tz), "%s", now);
+	}
+	_putenv_s("TZ", "");
+	_tzset();
+	result = _utime(path, t);
+	_putenv_s("TZ", tz);
+	_tzset();
+	return result;
+#else
+	return utime(path, t);
+#endif
+}
+
 /* The preview's clock at the start of every test: stopped, so a preview
  * moves only when a test moves the clock. */
 #define START_MILLIS 1000
@@ -80,7 +105,7 @@ static void test_teardown(void)
 
 static bool file_exists(const char* path)
 {
-	FILE* fp = fopen(path, "rb");
+	FILE* fp = pj_fopen_utf8(path, "rb");
 
 	if (fp == NULL) {
 		return false;
@@ -371,7 +396,7 @@ MU_TEST(detail_lines_show_frames_size_and_time)
 	Shelf_entry e;
 	char l1[128], l2[128], buf[64];
 
-	setenv("TZ", "UTC", 1);
+	setenv("TZ", "UTC0", 1); /* MSVC needs the offset */
 	tzset();
 	memset(&e, 0, sizeof(e));
 	e.frames = 24;
@@ -486,12 +511,12 @@ static void make_fixed_tree(void)
 	struct utimbuf t;
 
 	mu_check(shelf_fixture_make() >= Success);
-	setenv("TZ", "UTC", 1);
+	setenv("TZ", "UTC0", 1); /* MSVC needs the offset */
 	tzset();
 	shelf_screen_set_clock(FIXED_NOW);
 	t.actime = FIXED_MTIME;
 	t.modtime = FIXED_MTIME;
-	mu_check(utime(shelf_fixture_path(LONG_FLIC), &t) == 0);
+	mu_check(set_file_time(shelf_fixture_path(LONG_FLIC), &t) == 0);
 }
 
 static void unfix_time(void)
@@ -636,7 +661,7 @@ MU_TEST(long_names_stay_inside_their_tiles)
 		 * name is in the strip. */
 		for (i = 0; i < 3; i++) {
 			snprintf(path, sizeof(path), "%s", shelf_fixture_path(olds[i]));
-			mu_check(rename(path, shelf_fixture_path(names[i])) == 0);
+			mu_check(pj_rename(path, shelf_fixture_path(names[i])) >= Success);
 		}
 		mu_assert_int_eq(Err_abort, open_look_escape(shelf_fixture_root(), 0, 0, NULL));
 		mu_assert_int_eq(1, seen.runs);
@@ -763,12 +788,12 @@ static void write_file(const char* folder, const char* name, int w, int h, int f
 	mu_check(shelf_fixture_write(path, &f, seed) >= Success);
 	t.actime = FIXED_MTIME;
 	t.modtime = FIXED_MTIME;
-	mu_check(utime(path, &t) == 0);
+	mu_check(set_file_time(path, &t) == 0);
 }
 
 static void fix_clock(void)
 {
-	setenv("TZ", "UTC", 1);
+	setenv("TZ", "UTC0", 1); /* MSVC needs the offset */
 	tzset();
 	shelf_screen_set_clock(FIXED_NOW);
 }
@@ -1116,19 +1141,19 @@ MU_TEST(unreadable_file_shows_cant_read)
 	/* a whole header and part of its first frame */
 	write_file(dir, "c cut.flc", 64, 48, 2, false, false, 4);
 	snprintf(path, sizeof(path), "%s/c cut.flc", dir);
-	fp = fopen(path, "rb");
+	fp = pj_fopen_utf8(path, "rb");
 	mu_check(fp != NULL);
 	data = malloc(4096);
 	size = (long)fread(data, 1, 4096, fp);
 	fclose(fp);
 	mu_check(size > 200);
-	fp = fopen(path, "wb");
+	fp = pj_fopen_utf8(path, "wb");
 	mu_check(fp != NULL && fwrite(data, 1, 160, fp) == 160);
 	fclose(fp);
 	free(data);
 	t.actime = FIXED_MTIME;
 	t.modtime = FIXED_MTIME;
-	mu_check(utime(path, &t) == 0);
+	mu_check(set_file_time(path, &t) == 0);
 
 	memset(&th, 0, sizeof(th));
 	th.golden_name = "cant_read_320x200";
@@ -2381,7 +2406,7 @@ static const char* make_sort_folder(void)
 				   (int)i + 1);
 		snprintf(path, sizeof(path), "%s/%s", dir, files[i].name);
 		t.actime = t.modtime = FIXED_MTIME - files[i].age;
-		if (utime(path, &t) != 0) {
+		if (set_file_time(path, &t) != 0) {
 			fprintf(stderr, "cannot set the time of %s\n", path);
 		}
 	}

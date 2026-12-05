@@ -23,3 +23,8 @@ set(GIFLIB_SOURCES
 add_library(giflib STATIC ${GIFLIB_SOURCES})
 target_include_directories(giflib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+
+# The Windows C runtime spells POSIX strtok_r as strtok_s.
+if (WIN32)
+	target_compile_definitions(giflib PRIVATE strtok_r=strtok_s)
+endif()

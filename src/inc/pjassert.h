@@ -14,24 +14,13 @@ extern unsigned long pj_assert_failures;
 
 /* Verbose logger. */
 #ifndef NDEBUG
-#if defined(__GNUC__) || defined(__clang__)
-
-#if defined(_MSC_VER)
-#define __ASSERT_FUNCTION __FUNCTION__
-#else
-#ifndef __ASSERT_FUNCTION
-#define __ASSERT_FUNCTION __func__
-#endif
-#endif
-
 
 #define pj_assert(expr) \
-	pj_assert_fail((expr) ? 1 : 0, __FILE__, __LINE__, __ASSERT_FUNCTION, __STRING(expr))
+	pj_assert_fail((expr) ? 1 : 0, __FILE__, __LINE__, __func__, #expr)
 
 extern int pj_assert_fail(int success, const char* file, unsigned int line, const char* func,
 						  const char* str) WARN_UNUSED_RESULT;
 
-#endif
 #endif /* NDEBUG */
 
 /* Simple logger. */

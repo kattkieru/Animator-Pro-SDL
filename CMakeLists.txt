@@ -79,7 +79,11 @@ if (UNIX)
 		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -fsanitize=thread")
 		set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -fsanitize=thread")
 	endif()
+endif()
 
+# Warnings the old code trips all over.  clang-cl on Windows needs them off
+# too: clang makes mismatched function pointer types an error.
+if (UNIX OR CMAKE_C_COMPILER_ID MATCHES "Clang")
 	add_compile_options(
 		-Wno-deprecated-declarations
 		-Wno-incompatible-pointer-types
@@ -182,4 +186,45 @@ endif()
 ## exist only when Animator does.
 if (WITH_ANI)
 	add_subdirectory(tests)
+endif()
+
+## Windows: every Animator and Poco program gets a manifest making UTF-8 its
+## code page (cmake/utf8.manifest), so its file names are UTF-8 as on macOS and
+## Linux.  And Windows finds a program's DLLs beside it, not where they were
+## built, so animhost.dll is copied into every directory the build puts
+## programs in, and they run from the build tree as the tests run them.
+if (WIN32)
+	function(ani_collect_executables dir out)
+		get_property(_targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
+		set(_found)
+		foreach(_t IN LISTS _targets)
+			get_target_property(_type ${_t} TYPE)
+			if (_type STREQUAL "EXECUTABLE")
+				list(APPEND _found ${_t})
+			endif()
+		endforeach()
+		get_property(_subdirs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+		foreach(_sub IN LISTS _subdirs)
+			if (NOT _sub MATCHES "/thirdparty/")
+				ani_collect_executables("${_sub}" _more)
+				list(APPEND _found ${_more})
+			endif()
+		endforeach()
+		set(${out} ${_found} PARENT_SCOPE)
+	endfunction()
+
+	ani_collect_executables("${CMAKE_SOURCE_DIR}" _ani_executables)
+	foreach(_t IN LISTS _ani_executables)
+		target_sources(${_t} PRIVATE "${CMAKE_SOURCE_DIR}/cmake/utf8.manifest")
+	endforeach()
+	if (TARGET animhost)
+		set(_ani_dll_copies)
+		foreach(_t IN LISTS _ani_executables)
+			list(APPEND _ani_dll_copies
+				COMMAND ${CMAKE_COMMAND} -E copy_if_different
+					$<TARGET_FILE:animhost> $<TARGET_FILE_DIR:${_t}>)
+		endforeach()
+		add_custom_target(ani_runtime_dlls ALL ${_ani_dll_copies} VERBATIM)
+		add_dependencies(ani_runtime_dlls animhost)
+	endif()
 endif()

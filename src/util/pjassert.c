@@ -11,7 +11,7 @@
 
 unsigned long pj_assert_failures;
 
-#if !defined(NDEBUG) && (defined(__GNUC__) || defined(__clang__))
+#ifndef NDEBUG
 /* Function: pj_assert_fail
  *
  *  Verbose error logger, used in debug mode where possible.

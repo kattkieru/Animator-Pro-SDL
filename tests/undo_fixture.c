@@ -165,6 +165,13 @@ static Errcode make_temp_dir(const char* prefix, char* dir, size_t size)
 		tmp = "/tmp";
 	}
 	snprintf(tmpl, sizeof(tmpl), "%s/%sXXXXXX", tmp, prefix);
+	/* Windows takes '/' too, and the tests write these paths into Poco
+	 * string literals, where a '\\' would start an escape. */
+	for (char* c = tmpl; *c != '\0'; c++) {
+		if (*c == '\\') {
+			*c = '/';
+		}
+	}
 #ifdef _MSC_VER
 	if (_mktemp_s(tmpl, sizeof(tmpl)) != 0 || pj_make_dir(tmpl) < Success) {
 		return Err_nogood;

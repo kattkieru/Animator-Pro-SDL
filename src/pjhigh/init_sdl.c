@@ -9,7 +9,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#ifndef _MSC_VER
+#ifdef _MSC_VER
+#include <direct.h> /* getcwd */
+#else
 #include <unistd.h>
 #endif
 

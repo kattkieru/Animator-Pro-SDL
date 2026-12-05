@@ -13,6 +13,7 @@
 
 #include "cmap.h"
 #include "errcodes.h"
+#include "u8file.h"
 #include "fli.h"
 #include "flicel.h"
 #include "jfile.h"
@@ -159,7 +160,7 @@ static Errcode write_pic(const char* path, const Shelf_fixture_file* f, int seed
 
 static Errcode write_text(const char* path)
 {
-	FILE* fp = fopen(path, "wb");
+	FILE* fp = pj_fopen_utf8(path, "wb");
 
 	if (fp == NULL) {
 		return Err_create;

@@ -19,6 +19,7 @@
 #include "jfile.h"
 #include "jimk.h"
 #include "shelf_store.h"
+#include "u8file.h"
 
 #include "undo_fixture.h"
 
@@ -53,7 +54,7 @@ static const char* scratch(const char* name)
 
 static void write_file(const char* path, const void* bytes, size_t n)
 {
-	FILE* fp = fopen(path, "wb");
+	FILE* fp = pj_fopen_utf8(path, "wb"); /* the names include UTF-8 */
 
 	if (fp != NULL) {
 		fwrite(bytes, 1, n, fp);

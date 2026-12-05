@@ -20,14 +20,10 @@ struct _f_data {
 	char onebyte;
 };
 
-/* if EOF not -1 or not a 32 bit int or va_list is not a pointer we shouldn't
- * use this library */
-
-struct _stdiolib_err_check_ {
-	char xx[EOF == -1];
-	char xx1[sizeof(size_t) == sizeof(unsigned int)];
-	char xx2[sizeof(fpos_t) == sizeof(long)];
-};
+/* The library's calls hand EOF across as -1.  (It also assumed a 32-bit
+ * size_t and a long fpos_t, from its DOS days; those checks were zero-length
+ * arrays that GNU C accepted silently and MSVC rejects, so they are gone.) */
+_Static_assert(EOF == -1, "stdiolib passes EOF as -1");
 
 typedef struct stdiolib {
 	Libhead hdr;

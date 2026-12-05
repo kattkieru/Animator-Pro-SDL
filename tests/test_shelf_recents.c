@@ -248,6 +248,7 @@ MU_TEST(relative_paths_are_recorded_whole)
 {
 	char cwd[PATH_SIZE];
 	char* path = user_file("a.flc");
+	const char* tail;
 
 	mu_check(getcwd(cwd, sizeof(cwd)) != NULL);
 	mu_check(save_fli(path) >= Success);
@@ -257,9 +258,12 @@ MU_TEST(relative_paths_are_recorded_whole)
 	mu_check(chdir(cwd) == 0);
 	mu_check(recents() == 1);
 	/* The temp directory's name may be reached through a link (macOS /var
-	 * and /private/var), so compare the tail. */
+	 * and /private/var), so compare the tail.  On Windows the separator
+	 * before it may be either. */
 	mu_check(strlen(st->recent[0]) >= strlen("/a.flc"));
-	mu_check(strcmp(st->recent[0] + strlen(st->recent[0]) - strlen("/a.flc"), "/a.flc") == 0);
+	tail = st->recent[0] + strlen(st->recent[0]) - strlen("/a.flc");
+	mu_check(strcmp(tail + 1, "a.flc") == 0);
+	mu_check(tail[0] == '/' || tail[0] == '\\');
 	mu_check(st->recent[0][0] == '/' || st->recent[0][1] == ':');
 }
 

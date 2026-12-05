@@ -179,7 +179,8 @@ static int run(const RunSpec* spec, char* report, size_t size)
 	char define[4096];
 	unsigned char* text;
 	size_t n;
-	const char* p;
+	char* p;
+	char* q;
 	int errors = -1;
 
 	report[0] = '\0';
@@ -208,6 +209,13 @@ static int run(const RunSpec* spec, char* report, size_t size)
 	}
 	snprintf(report, size, "%s", (const char*)text);
 	free(text);
+	/* The script writes text, which on Windows ends its lines with CRLF. */
+	for (p = report, q = report; *p != '\0'; p++) {
+		if (!(p[0] == '\r' && p[1] == '\n')) {
+			*q++ = *p;
+		}
+	}
+	*q = '\0';
 	p = strstr(report, "errors ");
 	if (p != NULL) {
 		errors = atoi(p + 7);

@@ -7,8 +7,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <SDL3/SDL.h>
-// #!TODO: unportable
-#include <libgen.h>
 #include <pj_sdl.h>
 
 #include "a3d.h"

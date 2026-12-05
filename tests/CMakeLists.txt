@@ -4,6 +4,11 @@ project(TestApp)
 
 set(CMAKE_C_STANDARD 11)
 
+# Windows has no <unistd.h> or <sys/mman.h>; the tests get small ones.
+if (WIN32)
+	include_directories("${CMAKE_CURRENT_SOURCE_DIR}/win32_compat")
+endif()
+
 # set(SDL_TEST_SOURCES
 # 		sdl_test.c
 # 		../src/pj_sdl/pj_sdl.c

@@ -17,6 +17,7 @@
 #include "minunit.h"
 
 #include "errcodes.h"
+#include "u8file.h"
 #include "fli.h"
 #include "jimk.h"
 #include "shelf.h"
@@ -64,7 +65,7 @@ static const Shelf_entry* find_entry(const Shelf* s, const char* name)
 
 static unsigned char* read_all(const char* path, long* size)
 {
-	FILE* fp = fopen(path, "rb");
+	FILE* fp = pj_fopen_utf8(path, "rb");
 	unsigned char* buf;
 
 	*size = 0;
@@ -85,7 +86,7 @@ static unsigned char* read_all(const char* path, long* size)
 
 static bool write_all(const char* path, const void* data, size_t size)
 {
-	FILE* fp = fopen(path, "wb");
+	FILE* fp = pj_fopen_utf8(path, "wb");
 	bool ok;
 
 	if (fp == NULL) {
@@ -441,12 +442,18 @@ MU_TEST(parent_and_join_handle_root_and_trailing_separators)
 	mu_assert_string_eq("/a/b/c.flc", buf);
 	mu_assert_int_eq(Success, shelf_path_join(buf, sizeof(buf), "/", "c.flc"));
 	mu_assert_string_eq("/c.flc", buf);
+#ifndef _WIN32 /* on Windows "//" begins a \\server\share name */
 	mu_assert_int_eq(Success, shelf_path_join(buf, sizeof(buf), "//", "c.flc"));
 	mu_assert_string_eq("/c.flc", buf);
+#endif
 	mu_assert_int_eq(Success, shelf_path_join(buf, sizeof(buf), "", "c.flc"));
 	mu_assert_string_eq("c.flc", buf);
 	mu_assert_int_eq(Success, shelf_path_join(buf, sizeof(buf), "a", "c"));
+#ifdef _WIN32 /* a folder with no separator of its own gets Windows' */
+	mu_assert_string_eq("a\\c", buf);
+#else
 	mu_assert_string_eq("a/c", buf);
+#endif
 	mu_assert_int_eq(Success, shelf_path_join(buf, sizeof(buf), "/a/", ""));
 	mu_assert_string_eq("/a", buf);
 	mu_assert_int_eq(Success, shelf_path_join(buf, sizeof(buf), "/a", "/c"));
@@ -474,8 +481,10 @@ MU_TEST(parent_and_join_handle_root_and_trailing_separators)
 	mu_assert_string_eq("/", buf);
 	mu_check(!shelf_path_parent(buf, sizeof(buf), "/"));
 	mu_assert_string_eq("/", buf);
+#ifndef _WIN32 /* on Windows "//" begins a \\server\share name */
 	mu_check(!shelf_path_parent(buf, sizeof(buf), "///"));
 	mu_assert_string_eq("/", buf);
+#endif
 	mu_check(shelf_path_parent(buf, sizeof(buf), "a/b"));
 	mu_assert_string_eq("a", buf);
 	mu_check(shelf_path_parent(buf, sizeof(buf), "a"));

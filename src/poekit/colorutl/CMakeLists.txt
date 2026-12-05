@@ -15,6 +15,11 @@ ani_add_poe_library(colorutl
 
 add_executable(colorutl_test_host colorutl_test_host.c)
 target_link_libraries(colorutl_test_host PRIVATE ani_poco_adapter)
+# On Windows libpoco's fallback errline and get_errtext lose to pjhigh's,
+# which drag in Animator's UI; see poco_text_fallbacks.c.
+if (MSVC)
+	target_sources(colorutl_test_host PRIVATE "${CMAKE_SOURCE_DIR}/src/ani_poco/poco_text_fallbacks.c")
+endif()
 add_dependencies(colorutl_test_host colorutl)
 
 # The full Animator-runtime fixture links the completed adapter registration

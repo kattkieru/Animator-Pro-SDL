@@ -216,7 +216,11 @@ Errcode sdlpdr_read_first(Image_file* ifile, Rcel* screen)
 	}
 
 	uint8_t* surface_buf = (uint8_t*)sf->surface->pixels;
-	uint8_t buf[sf->width];
+	uint8_t* buf = malloc(sf->width > 0 ? (size_t)sf->width : 1);
+	if (buf == NULL) {
+		SDL_UnlockSurface(sf->surface);
+		return Err_no_memory;
+	}
 
 	for (int y = 0; y < sf->height; y += 1) {
 		for (int x = 0; x < sf->width; x += 1) {
@@ -225,6 +229,7 @@ Errcode sdlpdr_read_first(Image_file* ifile, Rcel* screen)
 		pj_put_hseg(screen, buf, 0, y, sf->width);
 	}
 
+	free(buf);
 	SDL_UnlockSurface(sf->surface);
 
 	/* copy cmap */

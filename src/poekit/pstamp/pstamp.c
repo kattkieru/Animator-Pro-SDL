@@ -39,8 +39,8 @@
  * include the usual header files...
  *--------------------------------------------------------------------------*/
 
+#include <stdio.h>
 #include <stdlib.h>
-extern int snprintf(char*, unsigned long, const char*, ...);
 #define PUBLIC_CODE
 #include "stdtypes.h"
 #include "errcodes.h"

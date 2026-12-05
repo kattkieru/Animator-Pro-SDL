@@ -105,6 +105,7 @@ static int run_ani_signal(const char* const* args, const char* stop_on, int sig,
 		}
 		SDL_Delay(20);
 	}
+#ifndef _WIN32
 	if (*stopped && sig != 0) {
 		pid_t pid = (pid_t)SDL_GetNumberProperty(SDL_GetProcessProperties(p), SDL_PROP_PROCESS_PID_NUMBER, 0);
 
@@ -124,6 +125,9 @@ static int run_ani_signal(const char* const* args, const char* stop_on, int sig,
 			code = -1;
 		}
 	}
+#else
+	(void)sig;
+#endif
 	if (code == -1 || (*stopped && (exited == NULL || !*exited))) {
 		SDL_KillProcess(p, true);
 		SDL_WaitProcess(p, true, NULL);
@@ -148,6 +152,7 @@ static bool write_done_script(void)
 	return write_text(script, text);
 }
 
+#ifndef _WIN32 /* Windows cannot signal another process */
 /* SIGTERM to a headless ani waiting at Home stops it (SDL used to turn the
  * signal into a quit event that nothing read, so only SIGKILL did). */
 MU_TEST(sigterm_stops_a_headless_ani)
@@ -171,6 +176,7 @@ MU_TEST(sigint_stops_a_headless_ani)
 	mu_check(stopped);
 	mu_check(exited);
 }
+#endif
 
 MU_TEST(ani_dash_poc_runs_the_named_script)
 {
@@ -213,8 +219,10 @@ MU_TEST_SUITE(cli_poc_suite)
 	MU_SUITE_CONFIGURE(&test_setup, &test_teardown);
 	MU_RUN_TEST(ani_dash_poc_runs_the_named_script);
 	MU_RUN_TEST(an_unknown_switch_stops_ani_with_an_error);
+#ifndef _WIN32
 	MU_RUN_TEST(sigterm_stops_a_headless_ani);
 	MU_RUN_TEST(sigint_stops_a_headless_ani);
+#endif
 }
 
 int main(void)
