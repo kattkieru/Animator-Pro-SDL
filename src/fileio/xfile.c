@@ -82,7 +82,29 @@ const char* SEP = "/";
 
 struct xfl {
 	REAL_FILE* rf;
+	/* The last transfer, so a switch between reading and writing gets the
+	 * fseek or fflush C requires in between.  Without it the Windows C
+	 * library fails the transfer; others forgive it. */
+	enum { XF_NONE, XF_READ, XF_WRITE } last;
 };
+
+static int xfseek_real(XFILE* xf, long offset, enum XSeekWhence whence);
+
+static void before_read(XFILE* xf)
+{
+	if (xf->last == XF_WRITE) {
+		real_fflush(xf->rf);
+	}
+	xf->last = XF_READ;
+}
+
+static void before_write(XFILE* xf)
+{
+	if (xf->last == XF_READ) {
+		xfseek_real(xf, 0, XSEEK_CUR);
+	}
+	xf->last = XF_WRITE;
+}
 
 static XFILE _xstdout;
 static XFILE _xstderr;
@@ -173,7 +195,7 @@ static XFILE* xfopen_as(const char* path, enum XReadWriteMode mode, bool utf8)
 		}
 	}
 
-	xf = pj_malloc(sizeof(*xf));
+	xf = pj_zalloc(sizeof(*xf));
 	if (!xf) {
 		return NULL;
 	}
@@ -217,35 +239,46 @@ int xfclose(XFILE* xf)
 
 int xfgetc(XFILE* xf)
 {
+	before_read(xf);
 	return real_fgetc(xf->rf);
 }
 
 int xfputc(int c, XFILE* xf)
 {
+	before_write(xf);
 	return real_fputc(c, xf->rf);
 }
 
 int xungetc(int c, XFILE* xf)
 {
+	before_read(xf);
 	return real_ungetc(c, xf->rf);
 }
 
 int xfflush(XFILE* xf)
 {
+	xf->last = XF_NONE;
 	return real_fflush(xf->rf);
 }
 
 size_t xfread(void* ptr, size_t size, size_t nmemb, XFILE* xf)
 {
+	before_read(xf);
 	return real_fread(ptr, size, nmemb, xf->rf);
 }
 
 size_t xfwrite(const void* ptr, size_t size, size_t nmemb, XFILE* xf)
 {
+	before_write(xf);
 	return real_fwrite(ptr, size, nmemb, xf->rf);
 }
 
 int xfseek(XFILE* xf, long offset, enum XSeekWhence whence)
+{
+	return xfseek_real(xf, offset, whence);
+}
+
+static int xfseek_real(XFILE* xf, long offset, enum XSeekWhence whence)
 {
 	int real_whence;
 
@@ -281,11 +314,13 @@ int xfseek(XFILE* xf, long offset, enum XSeekWhence whence)
 	}
 #endif
 
+	xf->last = XF_NONE;
 	return real_fseek(xf->rf, offset, real_whence);
 }
 
 void xrewind(XFILE* xf)
 {
+	xf->last = XF_NONE;
 	real_rewind(xf->rf);
 }
 
@@ -299,6 +334,7 @@ int xfprintf(XFILE* xf, const char* format, ...)
 	va_list ap;
 	int ret;
 
+	before_write(xf);
 	va_start(ap, format);
 	ret = real_vfprintf(xf->rf, format, ap);
 	va_end(ap);
@@ -318,16 +354,19 @@ int xprintf(const char* format, ...)
 
 int xvfprintf(XFILE* xf, const char* format, va_list ap)
 {
+	before_write(xf);
 	return real_vfprintf(xf->rf, format, ap);
 }
 
 char* xfgets(char* s, int size, XFILE* xf)
 {
+	before_read(xf);
 	return real_fgets(s, size, xf->rf);
 }
 
 int xfputs(const char* s, XFILE* xf)
 {
+	before_write(xf);
 	return real_fputs(s, xf->rf);
 }
 
@@ -423,6 +462,7 @@ Errcode xffread(XFILE* xf, void* buf, size_t size)
 		return Err_file_not_open;
 	}
 
+	before_read(xf);
 	if (real_fread(buf, 1, size, xf->rf) != size) {
 		return xffile_error();
 	}
@@ -444,6 +484,7 @@ Errcode xffwrite(XFILE* xf, void* buf, size_t size)
 		return Err_file_not_open;
 	}
 
+	before_write(xf);
 	if (real_fwrite(buf, 1, size, xf->rf) != size) {
 		return xffile_error();
 	}
