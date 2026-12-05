@@ -8,11 +8,8 @@
 #include <string.h>
 
 #ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
 #include <io.h>
-#include <windows.h>
+#include "pj_windows.h"
 #else
 #include <dirent.h>
 #include <sys/stat.h>
@@ -754,6 +751,11 @@ char* op_path_join(const char* dir, const char* rel)
 		return NULL;
 	}
 	memcpy(joined, dir, dl);
+	/* No second separator after one dir ends with ("/" + "x" is "/x"): "//x"
+	 * would be a \\x\ server name on Windows. */
+	if (dir[dl - 1] == '/' || dir[dl - 1] == '\\') {
+		dl--;
+	}
 	joined[dl] = '/';
 	memcpy(joined + dl + 1, rel, rl + 1);
 	r = op_path_normalize(joined);
@@ -766,6 +768,18 @@ char* op_path_join(const char* dir, const char* rel)
  * existing file, or NULL. */
 static char* resolve_ci_under(const char* dir, const char* rel)
 {
+#ifdef _WIN32
+	/* Windows names ignore case already: a plain look is the same answer,
+	 * without listing every folder on the way (slow there, and a model can
+	 * name hundreds of missing files). */
+	char* path = op_path_join(dir, rel);
+
+	if (path != NULL && op_file_exists(path)) {
+		return path;
+	}
+	free(path);
+	return NULL;
+#else
 	char* cur = dup_n(dir, strlen(dir));
 	const char* p = rel;
 
@@ -802,6 +816,7 @@ static char* resolve_ci_under(const char* dir, const char* rel)
 	}
 	free(cur);
 	return NULL;
+#endif
 }
 
 char* op_path_resolve(const char* base_dir, const char* ref)
@@ -820,6 +835,17 @@ char* op_path_resolve(const char* base_dir, const char* ref)
 	if (norm == NULL) {
 		return NULL;
 	}
+#ifdef _WIN32
+	/* A model's \\server\share name is never followed: looking it up reaches
+	 * out to that server, which is slow and hands it the user's sign-in.
+	 * Only the file name beside the referring file is tried. */
+	if (norm[0] == '/' && norm[1] == '/') {
+		base = op_path_base(norm);
+		cand = base[0] != '\0' ? resolve_ci_under(base_dir, base) : NULL;
+		free(norm);
+		return cand;
+	}
+#endif
 	cand = op_path_join(base_dir, norm);
 	if (cand != NULL && op_file_exists(cand)) {
 		free(norm);

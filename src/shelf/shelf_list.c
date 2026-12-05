@@ -29,11 +29,22 @@ static bool is_sep(char c)
 #endif
 }
 
-static char sep_char(void)
+/* The separator to add to folder: the one it already uses, so "C:/a" gives
+ * "C:/a/b" and "C:\a" gives "C:\a\b"; a backslash on Windows when it has
+ * none. */
+static char sep_char(const char* folder, size_t len)
 {
 #ifdef _WIN32
+	while (len > 0) {
+		len--;
+		if (is_sep(folder[len])) {
+			return folder[len];
+		}
+	}
 	return '\\';
 #else
+	(void)folder;
+	(void)len;
 	return '/';
 #endif
 }
@@ -125,7 +136,9 @@ Errcode shelf_path_join(char* dst, size_t dst_size, const char* folder, const ch
 		memmove(dst, folder, flen);
 	}
 	if (add_sep) {
-		dst[flen++] = sep_char();
+		char sep = sep_char(folder, flen);
+
+		dst[flen++] = sep;
 	}
 	memmove(dst + flen, name, nlen);
 	dst[total] = '\0';
